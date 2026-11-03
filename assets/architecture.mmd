@@ -1,0 +1,51 @@
+%%{init: {"flowchart": {"nodeSpacing": 40, "rankSpacing": 50, "curve": "basis"}, "theme": "base", "themeVariables": {"fontFamily": "PingFang SC, Helvetica, Arial", "fontSize": "14px", "primaryColor": "#eef4ff", "primaryBorderColor": "#4a6cf7", "primaryTextColor": "#111827", "lineColor": "#64748b", "clusterBkg": "#f8fafc", "clusterBorder": "#cbd5e1"}}}%%
+flowchart TB
+  U(("你"))
+
+  subgraph EDGE["入口"]
+    direction LR
+    V["Vector 机器人<br/>麦克风 · 摄像头 · 轮子"]
+    SP["小爱音箱 OH2P<br/>固定语音入口（可选）"]
+    CH["手机聊天<br/>Telegram / 微信"]
+  end
+
+  subgraph HOST["Mac mini M6 · 16GB 统一内存"]
+    direction LR
+    WP["WirePod<br/>原生 .dmg · 禁 Docker"]
+    STT["中文 STT<br/>SenseVoice / Whisper"]
+    OC["OpenClaw Gateway<br/>决策 · 调度 · 记忆"]
+    VC["VectorClaw MCP<br/>say / move / look / face"]
+    TTS["中文 TTS<br/>Edge-TTS / SoVITS"]
+    OL[("Ollama 本地推理")]
+    MEM[("记忆 / RAG")]
+  end
+
+  subgraph HOME["智能家居"]
+    direction LR
+    HB["HomeBridge<br/>homebridge-miot"]
+    HK["家庭 App / Siri"]
+    MJ["米家 Wi-Fi 设备"]
+    HA["Home Assistant"]
+    XD["非米家设备"]
+  end
+
+  U -->|"① 语音"| V
+  U -->|"① 语音"| SP
+  U -->|"文字"| CH
+  V <-->|"② 音频 / 动作（WiFi 2.4G ⇄）"| WP
+  SP -->|"③ 音频"| STT
+  WP -->|"③ 音频"| STT
+  STT -->|"④ 复杂请求"| OC
+  STT -->|"④ 简单指令"| WP
+  CH --> OC
+  OC -->|"⑤ 推理"| OL
+  OC <--> MEM
+  OC -->|"⑥ 工具调用"| VC
+  VC -->|"⑦ Vector SDK"| WP
+  OC -->|"⑧ 回复文本"| TTS
+  TTS -->|"⑨ 语音"| WP
+  OC -->|"MCP"| HB
+  HB -->|"HomeKit"| HK
+  HB -->|"IP + Token"| MJ
+  OC -->|"ha-mcp"| HA
+  HA --> XD
