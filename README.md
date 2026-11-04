@@ -53,7 +53,8 @@
 | Ollama|✅|0.40.13|
 | Python|✅|3.12.16/ pip 26.2.2|
 | 磁盘 | ✅ | 133GB 可用（约 62% 已用）|
-| Homebrew/ pnpm| ❌ | 未安装 |
+| Homebrew| ✅ | 7.0.12|
+| pnpm| ✅ | 12.16.1|
 | Vector | ❌ | 未购买 / 等待 |
 | 小爱 OH2P| ❌ | 未购买 / 可选 |
 
@@ -73,11 +74,12 @@
 
 ## 下一步（不花钱、不等硬件）
 
+# ✅ 核心环境补全
+
 ```bash
-# P0 · 环境补全（选装工具）
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"  # Homebrew
-brew install pnpm                                                                          # Optional
-ollama list                                                                                # 验证模型存在：qwen3.5:9b-q4_K_M
+brew --version        # Homebrew 7.0.12
+pnpm -v               # pnpm 12.16.1
+ollama list           # 模型：qwen3.5:9b, qwen3:0.6b
 ```
 
 然后：
