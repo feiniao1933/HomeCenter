@@ -1,0 +1,31 @@
+# HomeCenter · 设备配置（米家/HOMEKIT）
+# 按实际局域网地址填写（P1 验收用）
+
+devices:
+  - id: lamp
+    name: "米家中台灯"
+    type: miio_light
+    ip: "192.168.3.34"  # ✅ 实际 IP（已更新）
+    token: null          # miio 设备无需 token
+    description: "书房 LED 台灯"
+  
+  - id: tv
+    name: "客厅电视"
+    type: miot_tv
+    ip: "192.168.31.2"   # ✅ 实际 IP
+    token: null
+
+# 如需 HomeKit 设备，后续添加：
+# - id: airpotion2
+#   name: AppleTV 中枢
+#   type: homekit
+#   ip: "192.168.31.102"
+
+---
+# API/Ollama 配置（可选）
+api:
+  ollama:
+    endpoint: http://localhost:11434
+    models:
+      - qwen3.5:9b  # 主力对话模型
+      - qwen:0.6b   # 轻量级（嵌入/分类器）

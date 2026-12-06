@@ -1,0 +1,9 @@
+# 本地环境与缓存
+venv/
+Library/
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store
+*.log
+.env

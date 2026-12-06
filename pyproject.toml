@@ -1,0 +1,41 @@
+# HomeCenter · Python 项目配置（P1 MVP）
+name = "homecenter-hub"
+version = "0.1.0"
+description = "家庭 AI 中枢：米家设备本地控制 + OpenClaw 智能"
+authors = ["poboy <feiniao1933@outlook.com>"]
+
+[project]
+requires-python = ">=3.11"
+
+dependencies = [
+    # miio 设备控制（米家 API）
+    "python-miio==0.5.10",
+    
+    # async HTTP 客户端
+    "aiohttp==3.9.1",
+    
+    # Ollama LLM 封装（可选，OpenClaw 使用自身封装）
+    "ollama>=0.1.0",
+    
+    # 配置解析
+    "pyyaml>=6.0.1",
+    
+    # 工具
+    "aiodns>=3.1.1",
+]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4,<8",
+    "black>=23.10,<25",
+    # "ruff>=0.1.6", # 可选：代码风格检查
+]
+
+docs = [
+    "mkdocs>=1.5.3",
+    "mkdocstrings[python]>=0.24",
+]

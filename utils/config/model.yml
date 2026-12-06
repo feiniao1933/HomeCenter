@@ -1,0 +1,21 @@
+# OpenClaw Ollama 模型配置
+
+models:
+  # 主力模型（对话）
+  qwen3.5:
+    id: qwen3.5:9b-q4_K_M
+    size: ~6.6GB
+    purpose: dialogue
+    endpoint: http://localhost:11434
+    
+  # 轻量级（工具/嵌入）
+  qwen3:
+    id: qwen3:0.6b
+    size: ~522MB
+    purpose: light-task
+
+# 待拉模型（按需）
+optional:
+  - qwen3.5:4b   # 复杂度降级
+  - llava-qwen:3b   # 视觉
+  - nomic-embed-text:1.1b  # 嵌入

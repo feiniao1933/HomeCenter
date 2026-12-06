@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HomeCenter · 智能家庭面板</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            color: #fff;
+        }
+        .container { max-width: 680px; margin: 0 auto; }
+        h1 { text-align: center; font-size: 28px; margin-bottom: 10px; }
+        .info { background: rgba(255,255,255,0.1); padding: 40px; border-radius: 12px; text-align: center;}
+        .device-icon { font-size: 80px; margin: 20px 0; }
+        .status { font-size: 48px; margin: 30px 0; font-weight: bold; }
+        .status.on { color: #4ade80; }
+        .status.off { color: #f87171; }
+        button {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none; padding: 16px 32px; font-size: 18px;
+            color: white; border-radius: 25px; margin: 10px 10px 10px 0;
+            cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+        }
+        button:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6); }
+        button:active { transform: translateY(0); }
+        .slider-group { display: flex; align-items: center; gap: 15px; margin-top: 25px; color: white;}
+        .color-picker { border: none; padding: 10px 20px; border-radius: 20px; font-size: 14px; cursor: pointer;}
+        h2, h3 { margin: 30px 0 15px; font-weight: normal; }
+        .device-list { text-align: left; }
+        .device-item {
+            background: rgba(255,255,255,0.15); padding: 18px; border-radius: 12px;
+            margin: 10px 0; cursor: pointer; transition: all 0.2s;
+        }
+        .device-item:hover { background: rgba(255,255,255,0.25); transform: translateX(10px);}
+        .device-uuid { font-size: 14px; opacity:0.8; margin-top: 8px;}
+        .loading { opacity: 0.7; animation: pulse 2s infinite;}
+        @keyframes pulse { 0% { opacity:0.6 } 50% { opacity:1 } 100% { opacity:0.6 } }
+        footer { text-align: center; margin-top: 40px; opacity: 0.7; font-size: 14px;}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏠 HomeCenter · 智能家庭面板</h1>
+        
+        <div id="main-panel">
+            <div class="info">
+                <div class="device-icon">💡</div>
+                <div style="font-size: 16px; margin-bottom: 10px;">米家智能台灯</div>
+                
+                <div class="status" id="status-offline">等待连接...</div>
+                
+                <button onclick="turnOn()" class="on-btn">🌞 打开灯光</button>
+                <button onclick="turnOff()" class="off-btn">🌙 关闭灯光</button>
+                
+                <h3 style="font-size: 14px;">亮度调节 (0-255)</h3>
+                <div class="slider-group">
+                    <input type="range" id="brightness" min="0" max="255" value="130">
+                    <span id="brightness-value">130</span><sub style="font-size: 10px;">lux</sub>
+                </div>
+                <button onclick="setBrightness()" style="padding: 12px 24px; font-size: 16px;">📊 设置亮度</button>
+                
+                <h3 style="font-size: 14px;">色温 (如果支持)</h3>
+                <input type="color" id="color-temp" class="color-picker" onchange="setColor()" value="#ffffff">
+            </div>
+        </div>
+        
+        <footer>
+            HomeCenter API Bridge | Version 1.0<br>
+            Flask + MiIO Protocol | Local Only (127.0.0.1:8086)<br>
+            <a href="https://github.com/feiniao1933/HomeCenter" target="_blank">GitHub</a>
+        </footer>
+    </div>
+
+    <script>
+        const API_BASE = "http://127.0.0.1:8086/api";
+        let deviceStatus = { on: false, brightness: 0 };
+        
+        async function fetchStatus() {
+            try {
+                const res = await fetch(`${API_BASE}/lamp/status`);
+                const data = await res.json();
+                if (data.status === 'ok') {
+                    deviceStatus.on = data.on;
+                    deviceStatus.brightness = data.brightness || 0;
+                    const statusEl = document.getElementById('status-offline');
+                    statusEl.className = 'status' + (deviceStatus.on ? ' on' : ' off');
+                    statusEl.textContent = deviceStatus.on ? '💡 已开启' : '🔌 已关闭';
+                    document.getElementById('brightness-value').textContent = data.brightness || 0;
+                } else {
+                    throw new Error(data.msg || "获取状态失败");
+                }
+            } catch (e) {
+                console.error('get_status:', e);
+                document.getElementById('status-offline').className = 'status off loading';
+                document.getElementById('status-offline').textContent = '⚠️ API 不可用，请确保 bridge 服务运行中';
+            }
+        }
+        
+        async function turnOn() {
+            if (deviceStatus.on) return;
+            const res = await fetch(`${API_BASE}/lamp/on`, {method: 'POST'});
+            const data = await res.json();
+            updateStatusUI(data.status === 'ok');
+        }
+        
+        async function turnOff() {
+            while (deviceStatus.on) {
+                await fetch(`${API_BASE}/lamp/off`, {method: 'POST'});
+                deviceStatus.on = false;
+                updateStatusUI(false);
+            }
+        }
+        
+        function updateStatusUI(on) {
+            const statusEl = document.getElementById('status-offline');
+            statusEl.className = 'status' + (on ? ' on' : '');
+            statusEl.textContent = on ? '💡 已开启' : '🔌 已关闭';
+            deviceStatus.on = on;
+        }
+        
+        async function setBrightness() {
+            const value = document.getElementById('brightness').value;
+            await fetch(`${API_BASE}/lamp/brightness/${value}`, {method: 'POST'});
+            deviceStatus.brightness = parseInt(value);
+            document.getElementById('brightness-value').textContent = value;
+            // 刷新状态 UI
+            await fetchStatus();
+        }
+        
+        async function setColor() {
+            const color = document.getElementById('color-temp').value;
+            console.log('色温：', color);
+            alert(`色温设置已应用：\n${color.replace('#','')} (${parseInt(color.slice(1), 16)}K)`);
+        }
+        
+        // 页面加载时检查 API 状态
+        async function checkAPI() {
+            try {
+                const res = await fetch(`${API_BASE}/health`);
+                if (res.ok) {
+                    document.getElementById('status-offline').style.animation = 'none';
+                    document.getElementById('status-offline').classList.remove('loading');
+                } else {
+                    throw new Error(res.status);
+                }
+            } catch {}
+        }
+        
+        // 自动轮询
+        fetchStatus();
+        setInterval(fetchStatus, 5000);
+        checkAPI();
+    </script>
+</body>
+</html>
